@@ -1,1 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Запись в барбершоп</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --accent: #d4af37;
+            --text: #ffffff;
+            --muted: #9e9e9e;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; padding-bottom: 90px; }
+        h1 { font-size: 22px; margin: 0 0 4px 0; }
+        .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+        .section-title { font-size: 15px; font-weight: 600; margin: 18px 0 10px 0; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .card { background: var(--card); border: 2px solid transparent; border-radius: 12px; padding: 12px; cursor: pointer; transition: 0.2s; }
+        .card.active { border-color: var(--accent); background: #262216; }
+        .master-name { font-weight: 600; font-size: 15px; }
+        .master-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .service-list { display: flex; flex-direction: column; gap: 8px; }
+        .service-item { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-weight: 700; color: var(--accent); }
+        .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .time-btn { background: var(--card); border: 1px solid #333; color: var(--text); padding: 10px 4px; border-radius: 8px; text-align: center; font-size: 14px; cursor: pointer; }
+        .time-btn.active { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
+        input[type="text"], input[type="tel"], input[type="date"] {
+            width: 100%; background: var(--card); border: 1px solid #333; color: var(--text);
+            padding: 12px; border-radius: 10px; font-size: 15px; margin-bottom: 10px; outline: none;
+        }
+        input:focus { border-color: var(--accent); }
+        .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #181818; padding: 12px 16px; border-top: 1px solid #2a2a2a; }
+        .submit-btn {
+            width: 100%; background: var(--accent); color: #000; border: none; padding: 14px;
+            border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+        }
+        .submit-btn:disabled { opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <h1>✂️ Барбершоп «ТАЙГА»</h1>
+    <div class="subtitle">Онлайн-запись без звонков и очередей</div>
+
+    <div class="section-title">1. Выберите мастера</div>
+    <div class="grid-2" id="masters">
+        <div class="card active" onclick="selectCard(this, 'master', 'Артём (Топ-барбер)')">
+            <div class="master-name">Артём</div>
+            <div class="master-role">Топ-барбер • Опыт 5 лет</div>
+        </div>
+        <div class="card" onclick="selectCard(this, 'master', 'Максим (Барбер)')">
+            <div class="master-name">Максим</div>
+            <div class="master-role">Барбер • Опыт 3 года</div>
+        </div>
+    </div>
+
+    <div class="section-title">2. Услуга и прайс</div>
+    <div class="service-list" id="services">
+        <div class="card service-item active" onclick="selectCard(this, 'service', 'Мужская стрижка (1 500 ₽)')">
+            <div>
+                <div class="master-name">Мужская стрижка</div>
+                <div class="master-role">Мытьё головы, стрижка, укладка</div>
+            </div>
+            <div class="price">1 500 ₽</div>
+        </div>
+        <div class="card service-item" onclick="selectCard(this, 'service', 'Стрижка + Борода (2 200 ₽)')">
+            <div>
+                <div class="master-name">Стрижка + Борода</div>
+                <div class="master-role">Комплекс + распаривание</div>
+            </div>
+            <div class="price">2 200 ₽</div>
+        </div>
+        <div class="card service-item" onclick="selectCard(this, 'service', 'Моделирование бороды (1 000 ₽)')">
+            <div>
+                <div class="master-name">Моделирование бороды</div>
+                <div class="master-role">Оформление опасной бритвой</div>
+            </div>
+            <div class="price">1 000 ₽</div>
+        </div>
+    </div>
+
+    <div class="section-title">3. Дата и время</div>
+    <input type="date" id="dateInput">
+    <div class="time-grid" id="times">
+        <div class="time-btn active" onclick="selectTime(this, '11:00')">11:00</div>
+        <div class="time-btn" onclick="selectTime(this, '13:00')">13:00</div>
+        <div class="time-btn" onclick="selectTime(this, '15:30')">15:30</div>
+        <div class="time-btn" onclick="selectTime(this, '17:00')">17:00</div>
+        <div class="time-btn" onclick="selectTime(this, '18:30')">18:30</div>
+        <div class="time-btn" onclick="selectTime(this, '20:00')">20:00</div>
+    </div>
+
+    <div class="section-title">4. Ваши контакты</div>
+    <input type="text" id="nameInput" placeholder="Ваше имя">
+    <input type="tel" id="phoneInput" placeholder="Номер телефона (+7...)">
+
+    <div class="bottom-bar">
+        <button class="submit-btn" id="submitBtn" onclick="sendBooking()">Подтвердить запись</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        document.getElementById('dateInput').valueAsDate = new Date();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('nameInput').value = tg.initDataUnsafe.user.first_name || '';
+        }
+
+        let booking = {
+            master: 'Артём (Топ-барбер)',
+            service: 'Мужская стрижка (1 500 ₽)',
+            time: '11:00'
+        };
+
+        function selectCard(el, type, value) {
+            el.parentElement.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            booking[type] = value;
+        }
+
+        function selectTime(el, value) {
+            document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            booking.time = value;
+        }
+
+        async function sendBooking() {
+            const name = document.getElementById('nameInput').value.trim();
+            const phone = document.getElementById('phoneInput').value.trim();
+            const date = document.getElementById('dateInput').value;
+
+            if (!name || !phone) {
+                alert('Пожалуйста, укажите имя и номер телефона!');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = 'Отправляем...';
+
+            const TOKEN = "9274957462:AAEGMOZwmKWyJUFT5fsxNM3kK-rhrYeA7ic";
+            const ADMIN_ID = "5409771562";
+            const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username)
+                ? `@${tg.initDataUnsafe.user.username}` : 'без юзернейма';
+
+            const text = `💈 НОВАЯ ЗАПИСЬ В БАРБЕРШОП!\n\n` +
+                         `✂️ Мастер: ${booking.master}\n` +
+                         `📋 Услуга: ${booking.service}\n` +
+                         `📅 Дата и время: ${date} в ${booking.time}\n` +
+                         `👤 Клиент: ${name} (${tgUser})\n` +
+                         `📞 Телефон: ${phone}`;
+
+            try {
+                const domain = 'api.telegram.org';
+                const apiUrl = 'https://' + domain + '/bot' + TOKEN + '/sendMessage';
+                await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: ADMIN_ID, text: text })
+                });
+                alert('✅ Вы успешно записаны! Ждём вас в барбершопе.');
+                tg.close();
+            } catch (e) {
+                alert('Ошибка отправки. Попробуйте ещё раз.');
+                btn.disabled = false;
+                btn.innerText = 'Подтвердить запись';
+            }
+        }
+    </script>
+</body>
+</html>
 
